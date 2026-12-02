@@ -288,4 +288,31 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://umang.dev/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://umang.dev/contact"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://umang.dev/ja/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umang.dev/contact"/>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://umang.dev/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://umang.dev/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://umang.dev/ja/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umang.dev/privacy"/>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://umang.dev/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://umang.dev/terms"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://umang.dev/ja/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umang.dev/terms"/>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
 </urlset>

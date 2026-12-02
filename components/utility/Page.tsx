@@ -6,7 +6,7 @@ import React from "react";
 import Script from "next/script";
 import { useRouter } from "next/router";
 
-function Page({ currentPage, meta: { title, desc }, overlayNav = false, noindex = false, children }: PageProps) {
+function Page({ currentPage, meta: { title, desc }, overlayNav = false, noindex = false, jsonLd, children }: PageProps) {
   const pageTitle = `${currentPage === "Home"
     ? "Umang Chauhan - Products, Strategy, Creator."
     : `${currentPage} - UMANG.dev`
@@ -18,6 +18,7 @@ function Page({ currentPage, meta: { title, desc }, overlayNav = false, noindex 
   const enUrl = `https://umang.dev${path}`;
   const jaUrl = `https://umang.dev/ja${path}`;
   const pageUrl = locale === "ja" ? jaUrl : enUrl;
+  const ogImage = "https://umang.dev/misc/og.png";
   return (
     <div
       className="w-full m-auto flex flex-col items-center justify-center min-h-screen opening-box-animate-paddin text-white overflow-hidden md:overflow-visible"
@@ -25,6 +26,7 @@ function Page({ currentPage, meta: { title, desc }, overlayNav = false, noindex 
     >
       <Head>
         <title>{pageTitle}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
 
         <link
           rel="apple-touch-icon"
@@ -66,23 +68,28 @@ function Page({ currentPage, meta: { title, desc }, overlayNav = false, noindex 
         <meta name="title" content={pageTitle} />
         <meta name="description" content={desc} />
 
+        <meta name="author" content="Umang Chauhan" />
+
+        <meta property="og:site_name" content="UMANG.dev" />
+        <meta property="og:locale" content={locale === "ja" ? "ja_JP" : "en_US"} />
+        <meta property="og:locale:alternate" content={locale === "ja" ? "en_US" : "ja_JP"} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={desc} />
-        <meta
-          property="og:image"
-          content="https://umang.dev/misc/og.png"
-        />
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:alt" content="Umang Chauhan - Products, Strategy, Creator." />
 
-        <meta property="twitter:card" content="summary_large_image" />
-        <meta property="twitter:url" content={pageUrl} />
-        <meta property="twitter:title" content={pageTitle} />
-        <meta property="twitter:description" content={desc} />
-        <meta
-          property="twitter:image"
-          content="https://umang.dev/misc/og.png"
-        ></meta>
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@thisumang" />
+        <meta name="twitter:creator" content="@thisumang" />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={desc} />
+        <meta name="twitter:image" content={ogImage} />
+
+        {jsonLd?.map((d, i) => (
+          <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />
+        ))}
       </Head>
       <Script
         strategy="afterInteractive"
@@ -151,6 +158,8 @@ type PageProps = {
   currentPage: string;
   overlayNav?: boolean;
   noindex?: boolean;
+  // Structured data blocks, each rendered as its own application/ld+json script.
+  jsonLd?: Record<string, unknown>[];
   meta: {
     title?: string;
     desc: string;

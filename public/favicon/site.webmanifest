@@ -1,14 +1,17 @@
 {
-    "name": "",
-    "short_name": "",
+    "name": "UMANG.dev",
+    "short_name": "UMANG.dev",
+    "description": "Umang Chauhan, product manager in Tokyo.",
+    "start_url": "/",
+    "scope": "/",
     "icons": [
         {
-            "src": "/public/favicon/android-chrome-192x192.png",
+            "src": "/favicon/android-chrome-192x192.png",
             "sizes": "192x192",
             "type": "image/png"
         },
         {
-            "src": "/public/favicon/android-chrome-512x512.png",
+            "src": "/favicon/android-chrome-512x512.png",
             "sizes": "512x512",
             "type": "image/png"
         }

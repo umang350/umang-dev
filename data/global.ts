@@ -69,7 +69,7 @@ export const routes: Route[] = [
   {
     title: "Home",
     path: "/",
-    description: "UMANG.DEV, one stop to all things Umang Chauhan. Find out insights from the statistics tab or know more about me from the About Me page. Whatever you do stay away from the 404 Page."
+    description: "Umang Chauhan is a product manager in Tokyo. Videos, writing, talks and tools on product, strategy, careers and life in Japan."
   },
   {
     title: "About Me",
@@ -82,7 +82,7 @@ export const routesJA: Route[] = [
   {
     title: "ホーム",
     path: "/",
-    description: "UMANG.DEV, one stop to all things Umang Chauhan. Find out insights from the statistics tab or know more about me from the About Me page. Whatever you do stay away from the 404 Page."
+    description: "東京在住のプロダクトマネージャー、ウマング・チャウハン。プロダクト、戦略、キャリア、日本での暮らしについての動画、記事、ツール。"
   },
   {
     title: "私について",
@@ -110,6 +110,21 @@ export const footerJA: Footer = {
         {
           name: "Anaplan Toolkit",
           link: "/anaplan",
+          leavesWebsite: false,
+        },
+        {
+          name: "お問い合わせ",
+          link: "/contact",
+          leavesWebsite: false,
+        },
+        {
+          name: "プライバシー",
+          link: "/privacy",
+          leavesWebsite: false,
+        },
+        {
+          name: "利用規約",
+          link: "/terms",
           leavesWebsite: false,
         },
       ],
@@ -199,6 +214,21 @@ export const footer: Footer = {
         {
           name: "Anaplan Toolkit",
           link: "/anaplan",
+          leavesWebsite: false,
+        },
+        {
+          name: "Contact",
+          link: "/contact",
+          leavesWebsite: false,
+        },
+        {
+          name: "Privacy",
+          link: "/privacy",
+          leavesWebsite: false,
+        },
+        {
+          name: "Terms",
+          link: "/terms",
           leavesWebsite: false,
         },
       ],
