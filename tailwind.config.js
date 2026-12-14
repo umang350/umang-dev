@@ -43,6 +43,19 @@ module.exports = {
         "fun-pink-dark": "#192742",
         "fun-pink-light": "#009ac5",
         'blue-opaque': 'rgb(13 42 148 / 18%)',
+        // Private /dash planner: calm dark palette with a single sage accent.
+        dash: {
+          bg: "#0f1114",
+          side: "#121519",
+          card: "#171a1f",
+          raised: "#1e2228",
+          line: "#272c34",
+          text: "#e6e8eb",
+          muted: "#9aa1ab",
+          faint: "#6c737d",
+          accent: "#a6d5b9",
+          ink: "#0e1a13",
+        },
         gray: {
           0: '#fff',
           100: '#fafafa',
