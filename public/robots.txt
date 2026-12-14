@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /beta
+Disallow: /dash
+Disallow: /ja/dash
 
 Sitemap: https://umang.dev/sitemap.xml
