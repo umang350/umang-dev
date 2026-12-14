@@ -37,7 +37,7 @@ export function normalize(raw: any, seed: DashData): DashData {
   for (const w of known) if (!order.includes(w)) order.push(w);
   d.settings.widgetOrder = order;
   for (const k of ["days"] as const) if (!d[k] || typeof d[k] !== "object") d[k] = {};
-  for (const k of ["habits", "supplements", "tasks", "notes", "lists"] as const) {
+  for (const k of ["habits", "supplements", "tasks", "notes", "lists", "goals", "igLog"] as const) {
     if (!Array.isArray(d[k])) (d as any)[k] = (seed as any)[k];
   }
   for (const key of Object.keys(d.days)) d.days[key] = { ...emptyDay(key), ...d.days[key] };

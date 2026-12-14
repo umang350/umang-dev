@@ -12,6 +12,9 @@ module.exports = {
       sans: ["Be Vietnam Pro", "Inter", "system-ui", "sans"],
       monospace: ["DM Mono", "monospace"],
       display: ["Anton", "Impact", "sans-serif"],
+      // Self-hosted copies for the private /dash page (no Google Fonts there).
+      "dash-display": ["DashAnton", "Anton", "Impact", "sans-serif"],
+      "dash-sans": ["DashVietnam", "Be Vietnam Pro", "system-ui", "sans-serif"],
       "display-ja": ["Dela Gothic One", "Hiragino Sans", "sans-serif"],
     },
     colors: {
@@ -43,18 +46,24 @@ module.exports = {
         "fun-pink-dark": "#192742",
         "fun-pink-light": "#009ac5",
         'blue-opaque': 'rgb(13 42 148 / 18%)',
-        // Private /dash planner: calm dark palette with a single sage accent.
+        // Private /dash planner, in the homepage's palette: black, #141414
+        // panels, Klein blue, cream and amber.
         dash: {
-          bg: "#0f1114",
-          side: "#121519",
-          card: "#171a1f",
-          raised: "#1e2228",
-          line: "#272c34",
-          text: "#e6e8eb",
-          muted: "#9aa1ab",
-          faint: "#6c737d",
-          accent: "#a6d5b9",
-          ink: "#0e1a13",
+          bg: "#000000",
+          side: "#0a0a0a",
+          card: "#141414",
+          raised: "#1f1f1f",
+          line: "#2a2a2a",
+          text: "#ffffff",
+          muted: "#a3a3a3",
+          faint: "#737373",
+          blue: "#1450f0",
+          sky: "#5b8cff",
+          cream: "#f6eedb",
+          amber: "#f5b041",
+          accent: "#f5b041",
+          ink: "#2a1a00",
+          navy: "#0a1a4a",
         },
         gray: {
           0: '#fff',

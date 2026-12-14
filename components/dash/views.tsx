@@ -3,10 +3,11 @@ import type { DashData, Habit, HabitLink, Task } from "../../lib/dash/types";
 import { WIDGET_LABELS } from "../../lib/dash/types";
 import { Updater, exportJson, importJson, uid } from "../../lib/dash/store";
 import { dayOf, didWorkout, habitDoneOn, habitStreak, tasksOn, waterTotal } from "../../lib/dash/derive";
-import { coachCards } from "../../lib/dash/coaches";
 import { addDays, formatShort, todayKey, weekKeys, weekStart } from "../../lib/dash/time";
 import { AddRow, Btn, Card, Check, Field, StatusPill, ViewHeader, cx, inputClass } from "./ui";
 import { BirthFields } from "./widgets";
+import type { Live } from "../../lib/dash/live";
+import { eventsOn, fmtTime } from "./live-ui";
 
 type P = { d: DashData; update: Updater };
 
@@ -33,7 +34,7 @@ function StringList({ items, onChange, addLabel }: { items: string[]; onChange: 
 }
 
 /* ---------- This week ---------- */
-export function WeekView({ d, update }: P) {
+export function WeekView({ d, update, live }: P & { live: Live | null }) {
   const todayK = todayKey(d.settings.timezone);
   const keys = weekKeys(todayK);
   const monday = weekStart(todayK);
@@ -41,7 +42,7 @@ export function WeekView({ d, update }: P) {
   const setGoals = (weekGoals: string[]) => update((x) => ({ ...x, settings: { ...x.settings, weekGoals } }));
   return (
     <>
-      <ViewHeader title="This week" sub={`${formatShort(keys[0]).day} to ${formatShort(keys[6]).day}`} />
+      <ViewHeader title="Week" sub={`${formatShort(keys[0]).day} to ${formatShort(keys[6]).day}`} />
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Week goals">
           <StringList items={d.settings.weekGoals} onChange={setGoals} addLabel="Add a week goal" />
@@ -72,17 +73,26 @@ export function WeekView({ d, update }: P) {
           const past = k < todayK;
           return (
             <li key={k} aria-current={isToday ? "date" : undefined}
-              className={cx("flex flex-col gap-3 rounded-2xl border bg-dash-card p-4", isToday ? "border-dash-accent/50" : "border-dash-line/70", past && "opacity-70")}>
+              className={cx("flex flex-col gap-3 rounded-[24px] p-4", isToday ? "bg-dash-blue text-dash-cream" : "bg-dash-card ring-1 ring-white/5", past && "opacity-60")}>
               <div className="flex items-baseline justify-between">
-                <h2 className={cx("text-sm font-semibold", isToday ? "text-dash-accent" : "text-dash-text")}>{dow}</h2>
-                <span className="text-xs text-dash-faint">{day}</span>
+                <h2 className="font-dash-display text-2xl uppercase leading-none">{dow}</h2>
+                <span className={cx("text-xs", isToday ? "text-dash-cream/80" : "text-dash-faint")}>{day}</span>
               </div>
+              {eventsOn(live, k).length > 0 && (
+                <ul className="flex flex-col gap-1">
+                  {eventsOn(live, k).map((e) => (
+                    <li key={e.id} className={cx("truncate rounded-lg px-2 py-1 text-xs", isToday ? "bg-white/15" : "bg-dash-sky/15 text-dash-text")}>
+                      <span className="tabular-nums opacity-80">{e.allDay ? "All day" : fmtTime(e.start, d.settings.timezone)}</span> {e.title}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="flex flex-wrap gap-1" aria-label={`${habitsDone} of ${d.habits.length} habits`} role="img">
                 {d.habits.map((h) => (
                   <span key={h.id} title={h.name} className={cx("h-2 w-2 rounded-full", habitDoneOn(d, h, k) ? "bg-dash-accent" : "bg-dash-raised")} />
                 ))}
               </div>
-              <p className="text-xs text-dash-faint">
+              <p className={cx("text-xs", isToday ? "text-dash-cream/80" : "text-dash-faint")}>
                 {waterTotal(dd) ? `${waterTotal(dd)} L` : "– L"} · {didWorkout(dd) ? "workout ✓" : "no workout"}
               </p>
               <ul className="flex flex-col">
@@ -133,7 +143,7 @@ export function NotesView({ d, update }: P) {
           {!notes.length && <p className="px-3 text-sm text-dash-faint">No notes yet.</p>}
         </nav>
         {open ? (
-          <section className="flex flex-col gap-3 rounded-2xl border border-dash-line/70 bg-dash-card p-5" aria-label="Note editor">
+          <section className="flex flex-col gap-3 rounded-[28px] bg-dash-card p-5 ring-1 ring-white/5 sm:p-6" aria-label="Note editor">
             <input id="note-title" className={cx(inputClass, "border-transparent bg-transparent px-0 text-xl font-semibold")} placeholder="Title"
               aria-label="Note title" value={open.title} onChange={(e) => edit({ title: e.target.value })} />
             <textarea rows={14} className={cx(inputClass, "leading-relaxed")} aria-label="Note" placeholder="Write…"
@@ -174,10 +184,10 @@ export function HabitsView({ d, update }: P) {
         {d.habits.map((h) => {
           const s = habitStreak(d, h);
           return (
-            <li key={h.id} className="flex flex-col gap-3 rounded-2xl border border-dash-line/70 bg-dash-card p-4 sm:flex-row sm:items-center sm:justify-between">
+            <li key={h.id} className="flex flex-col gap-3 rounded-[24px] bg-dash-card p-5 ring-1 ring-white/5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-medium text-dash-text">{h.name}</h2>
-                <p className="text-xs text-dash-faint">{LINK_LABEL[h.link]} · <span className={s ? "text-dash-accent" : ""}>{s}-day streak</span></p>
+                <h2 className="font-dash-display text-xl uppercase leading-none tracking-wide text-dash-text">{h.name}</h2>
+                <p className="mt-1.5 text-xs text-dash-faint">{LINK_LABEL[h.link]}. <span className={s ? "font-semibold text-dash-amber" : ""}>{s}-day streak</span></p>
               </div>
               <ol className="flex gap-2">
                 {last7.map((k) => {
@@ -190,8 +200,8 @@ export function HabitsView({ d, update }: P) {
                       <button type="button" onClick={() => toggle(h, k)} aria-pressed={done}
                         aria-label={`${h.name}, ${dow} ${day}: ${done ? (auto ? "done, logged from widget" : "done") : "not done"}`}
                         className={cx("h-8 w-8 rounded-full border transition active:scale-90",
-                          done ? "border-dash-accent bg-dash-accent/80" : "border-dash-line bg-dash-raised hover:border-dash-muted",
-                          k === todayK && "ring-2 ring-dash-accent/30 ring-offset-2 ring-offset-dash-card")} />
+                          done ? "border-dash-amber bg-dash-amber" : "border-dash-line bg-dash-raised hover:border-dash-muted",
+                          k === todayK && "ring-2 ring-dash-cream/40 ring-offset-2 ring-offset-dash-card")} />
                       <span className="text-[10px] text-dash-faint">{dow.slice(0, 2)}</span>
                     </li>
                   );
@@ -206,29 +216,8 @@ export function HabitsView({ d, update }: P) {
   );
 }
 
-/* ---------- Coaches ---------- */
-export function CoachesView({ d }: { d: DashData }) {
-  return (
-    <>
-      <ViewHeader title="Coaches" sub="Suggestions from what you've logged today. Simple rules, worked out in your browser." />
-      <div className="grid gap-4 md:grid-cols-2">
-        {coachCards(d).map((c) => (
-          <section key={c.id} aria-labelledby={`coach-${c.id}`} className="flex flex-col gap-3 rounded-2xl border border-dash-line/70 bg-dash-card p-5">
-            <header className="flex items-center justify-between gap-2">
-              <h2 id={`coach-${c.id}`} className="font-semibold text-dash-text">{c.name}</h2>
-              <StatusPill status={c.status} />
-            </header>
-            <p className="text-xs text-dash-faint">Today: {c.today}</p>
-            <p className="text-[15px] leading-relaxed text-dash-text">{c.tip}</p>
-          </section>
-        ))}
-      </div>
-    </>
-  );
-}
-
 /* ---------- Edit ---------- */
-export function EditView({ d, update }: P) {
+function EditSections({ d, update }: P) {
   const s = d.settings;
   const setS = (p: Partial<typeof s>) => update((x) => ({ ...x, settings: { ...x.settings, ...p } }));
   const setGoal = (k: keyof typeof s.goals, v: string) => {
@@ -255,9 +244,8 @@ export function EditView({ d, update }: P) {
   const setHabits = (habits: Habit[]) => update((x) => ({ ...x, habits }));
   return (
     <>
-      <ViewHeader title="Edit" sub="Changes save as you type." />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Greeting">
+        <Card title="Name & greeting">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Name"><input className={inputClass} value={s.name} onChange={(e) => setS({ name: e.target.value })} /></Field>
             <Field label="Greeting" hint="Empty = by time of day"><input className={inputClass} value={s.greeting} placeholder="Good morning" onChange={(e) => setS({ greeting: e.target.value })} /></Field>
@@ -331,9 +319,9 @@ export function ListsView({ d, update }: P) {
         {d.lists.map((l) => {
           const checked = l.items.filter((i) => i.done).length;
           return (
-            <section key={l.id} aria-label={l.name} className="flex flex-col gap-3 rounded-2xl border border-dash-line/70 bg-dash-card p-5">
+            <section key={l.id} aria-label={l.name} className="flex flex-col gap-3 rounded-[28px] bg-dash-card p-5 ring-1 ring-white/5 sm:p-6">
               <header className="flex items-center gap-2">
-                <input className={cx(inputClass, "border-transparent bg-transparent px-0 text-[15px] font-semibold")} value={l.name} aria-label="List name"
+                <input className={cx(inputClass, "border-transparent bg-transparent px-0 font-dash-display text-2xl uppercase tracking-wide")} value={l.name} aria-label="List name"
                   onChange={(e) => setList(l.id, (x) => ({ ...x, name: e.target.value }))} />
                 <span className="shrink-0 text-xs tabular-nums text-dash-faint">{checked}/{l.items.length}</span>
               </header>
@@ -358,7 +346,7 @@ export function ListsView({ d, update }: P) {
             </section>
           );
         })}
-        <section className="flex flex-col justify-center gap-3 rounded-2xl border border-dashed border-dash-line p-5">
+        <section className="flex flex-col justify-center gap-3 rounded-[28px] border border-dashed border-dash-line p-6">
           <h2 className="text-sm font-medium text-dash-muted">New list</h2>
           <AddRow placeholder="List name" label="New list name" button="Create"
             onAdd={(name) => update((x) => ({ ...x, lists: [...x.lists, { id: uid("l"), name, items: [] }] }))} />
@@ -371,7 +359,7 @@ export function ListsView({ d, update }: P) {
 /* ---------- Me ---------- */
 const TIMEZONES = ["Asia/Tokyo", "Asia/Kolkata", "Asia/Singapore", "Europe/London", "America/New_York", "America/Los_Angeles"];
 
-export function MeView({ d, update, replace, seed }: P & { replace: (d: DashData) => void; seed: DashData }) {
+function MeSections({ d, update, replace, seed }: P & { replace: (d: DashData) => void; seed: DashData }) {
   const s = d.settings;
   const setS = (p: Partial<typeof s>) => update((x) => ({ ...x, settings: { ...x.settings, ...p } }));
   const fileRef = useRef<HTMLInputElement>(null);
@@ -405,13 +393,11 @@ export function MeView({ d, update, replace, seed }: P & { replace: (d: DashData
 
   return (
     <>
-      <ViewHeader title="Me" />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card title="Profile">
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Name"><input className={inputClass} value={s.name} onChange={(e) => setS({ name: e.target.value })} /></Field>
             <Field label="City"><input className={inputClass} value={s.city} onChange={(e) => setS({ city: e.target.value })} /></Field>
-            <Field label="Timezone" hint="Days roll over at midnight here." className="col-span-2">
+            <Field label="Timezone" hint="Days roll over at midnight here.">
               <select className={inputClass} value={s.timezone} onChange={(e) => setS({ timezone: e.target.value })}>
                 {(TIMEZONES.includes(s.timezone) ? TIMEZONES : [s.timezone, ...TIMEZONES]).map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
@@ -445,6 +431,17 @@ export function MeView({ d, update, replace, seed }: P & { replace: (d: DashData
           </form>
         </Card>
       </div>
+    </>
+  );
+}
+
+/* ---------- Settings (profile, goals, order, habits, prompts, data) ---------- */
+export function SettingsView(props: P & { replace: (d: DashData) => void; seed: DashData }) {
+  return (
+    <>
+      <ViewHeader title="Settings" sub="Changes save as you type. Everything lives in this browser; export a backup now and then." />
+      <EditSections d={props.d} update={props.update} />
+      <MeSections {...props} />
     </>
   );
 }

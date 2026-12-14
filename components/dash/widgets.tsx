@@ -8,7 +8,10 @@ import {
 import { addDays, formatShort, todayKey, weekKeys, weekStart } from "../../lib/dash/time";
 import { Bucket, DumpItem, parseDoctorNote, sortBrainDump } from "../../lib/dash/brain";
 import { dailyReading } from "../../lib/dash/stars";
-import { AddRow, Btn, Card, Check, Field, Progress, cx, inputClass } from "./ui";
+import { coachCards, CoachId } from "../../lib/dash/coaches";
+import { AddRow, Btn, Card, Check, CoachNote, Field, Progress, cx, inputClass } from "./ui";
+
+const coach = (d: DashData, id: CoachId) => coachCards(d).find((c) => c.id === id)!;
 
 type P = { d: DashData; update: Updater };
 
@@ -20,7 +23,7 @@ function SleepWidget({ d, update }: P) {
   const set = (patch: Partial<typeof day>) => update((x) => updateToday(x, (t) => ({ ...t, ...patch })));
   return (
     <Card id="w-sleep" title="Sleep" status={status} goal={`Goal: ${g.sleepMin} to ${g.sleepMax} hours`}>
-      <p className="text-3xl font-semibold tabular-nums text-dash-text">
+      <p className="text-[44px] font-semibold leading-none tracking-tight text-dash-text">
         {hours === null ? <span className="text-dash-faint">– h</span> : `${hours} h`}
       </p>
       <Progress value={hours ? hours / g.sleepMin : 0} label="Sleep against goal" />
@@ -31,6 +34,7 @@ function SleepWidget({ d, update }: P) {
       <Btn pressed={day.phoneAway} onClick={() => set({ phoneAway: !day.phoneAway })} className="justify-start">
         {day.phoneAway ? "✓ " : ""}Phone away 30 min before bed
       </Btn>
+      <CoachNote name="Sleep coach">{coach(d, "sleep").tip}</CoachNote>
     </Card>
   );
 }
@@ -44,9 +48,9 @@ function FoodWidget({ d, update }: P) {
   const goalGlasses = Math.max(1, Math.round(g.waterL / g.glassL));
   const add = (l: number) => update((x) => updateToday(x, (t) => ({ ...t, water: [...t.water, l] })));
   return (
-    <Card id="w-food" title="Food & water" subtitle="Food coach" status={waterStatus(d)} goal={`Goal: ${g.waterL} L of water`}>
+    <Card id="w-food" title="Food & water" status={waterStatus(d)} goal={`Goal: ${g.waterL} L of water`}>
       <div className="flex items-baseline gap-3">
-        <p className="text-3xl font-semibold tabular-nums text-dash-text">{total} L</p>
+        <p className="text-[44px] font-semibold leading-none tracking-tight text-dash-text">{total} L</p>
         <p className="text-sm text-dash-muted">{glasses} {glasses === 1 ? "glass" : "glasses"}</p>
       </div>
       <div className="flex flex-wrap gap-1.5" aria-hidden>
@@ -65,6 +69,7 @@ function FoodWidget({ d, update }: P) {
         <textarea rows={3} className={inputClass} placeholder="Breakfast: natto rice and miso soup…" value={day.meals}
           onChange={(e) => { const meals = e.target.value; update((x) => updateToday(x, (t) => ({ ...t, meals }))); }} />
       </Field>
+      <CoachNote name="Food coach">{coach(d, "food").tip}</CoachNote>
     </Card>
   );
 }
@@ -87,10 +92,10 @@ function MoveWidget({ d, update }: P) {
   })));
   const setSteps = (n: number) => update((x) => updateToday(x, (t) => ({ ...t, steps: Math.max(0, Math.round(n) || 0) })));
   return (
-    <Card id="w-move" title="Move my body" subtitle="Fitness coach" status={moveStatus(d)}
+    <Card id="w-move" title="Move my body" status={moveStatus(d)}
       goal={`Goal: ${g.workoutsPerWeek} workouts a week · ${g.steps.toLocaleString()} steps a day`}>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-3xl font-semibold tabular-nums text-dash-text">{count}<span className="text-lg text-dash-faint">/{g.workoutsPerWeek}</span></p>
+        <p className="text-[44px] font-semibold leading-none tracking-tight text-dash-text">{count}<span className="text-lg text-dash-faint">/{g.workoutsPerWeek}</span></p>
         <ol className="flex gap-1.5" aria-label="Workouts this week">
           {week.map((k) => {
             const done = didWorkout(dayOf(d, k));
@@ -122,6 +127,7 @@ function MoveWidget({ d, update }: P) {
         </div>
         <Progress value={day.steps / g.steps} label="Steps against goal" />
       </div>
+      <CoachNote name="Fitness coach">{coach(d, "fitness").tip}</CoachNote>
     </Card>
   );
 }
@@ -186,7 +192,7 @@ function SugarWidget({ d, update }: P) {
   return (
     <Card id="w-sugar" title="Sugar-free streak" status={sugarStatus(d)}
       goal={next ? `Next medal: ${next} days (${next - n} to go)` : "All medals earned. Keep it going."}>
-      <p className="text-3xl font-semibold tabular-nums text-dash-text">{n} <span className="text-lg font-normal text-dash-muted">{n === 1 ? "day" : "days"}</span></p>
+      <p className="text-[44px] font-semibold leading-none tracking-tight text-dash-text">{n} <span className="text-lg font-normal text-dash-muted">{n === 1 ? "day" : "days"}</span></p>
       <ol className="flex gap-2" aria-label="Medals">
         {MEDALS.map((m) => (
           <li key={m} className={cx("flex h-11 w-11 flex-col items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition",
@@ -197,7 +203,7 @@ function SugarWidget({ d, update }: P) {
       </ol>
       <div className="grid grid-cols-2 gap-2">
         <Btn pressed={day.sugarFree === true} onClick={() => set(day.sugarFree === true ? null : true)}>
-          {day.sugarFree === true ? "✓ " : ""}Sugar-free today
+          {day.sugarFree === true ? "✓ " : ""}No sugar today
         </Btn>
         <Btn variant="ghost" pressed={day.sugarFree === false} onClick={() => set(day.sugarFree === false ? null : false)}>Had sugar</Btn>
       </div>
@@ -333,7 +339,7 @@ function BrainDumpWidget({ d, update }: P) {
   ];
 
   return (
-    <Card id="w-dump" wide title="Brain-dump" status={today(d).dumped ? "Done" : "Getting there"} goal="Say everything out loud. I'll sort it into today, this week, notes and lists.">
+    <Card id="w-dump" title="Brain-dump" status={today(d).dumped ? "Done" : "Getting there"} goal="Say everything out loud. I'll sort it into today, this week, notes and lists.">
       {!items ? (
         <>
           <textarea rows={5} className={cx(inputClass, "text-base leading-relaxed")} aria-label="Brain-dump"
@@ -346,12 +352,12 @@ function BrainDumpWidget({ d, update }: P) {
         </>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3">
             {groups.map((g) => {
               const xs = items.filter((it) => it.bucket === g.key);
               return (
                 <div key={g.key} className="rounded-xl bg-dash-bg/60 p-3">
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-dash-faint">{g.label} · {xs.length}</h3>
+                  <h3 className="mb-2 text-sm font-semibold text-dash-muted">{g.label} <span className="text-dash-faint">({xs.length})</span></h3>
                   <ul className="flex flex-col gap-2">
                     {xs.map((it) => (
                       <li key={it.id} className="flex flex-col gap-1.5 rounded-lg bg-dash-card p-2.5">
@@ -396,11 +402,20 @@ export function TodayTasks({ d, update }: P) {
   const status: Status = tasks.length && done === tasks.length ? "Done" : done ? "On track" : "Getting there";
   const patch = (id: string, p: Partial<(typeof tasks)[number]>) => update((x) => ({ ...x, tasks: x.tasks.map((t) => (t.id === id ? { ...t, ...p } : t)) }));
   return (
-    <Card id="w-tasks" wide title="Today" status={status} goal={`${done} of ${tasks.length} done`}>
-      <ul className="grid gap-x-6 sm:grid-cols-2">
+    <Card id="w-tasks" title="Tasks" status={status} goal={`${done} of ${tasks.length} done`}>
+      <ul className="flex flex-col">
         {tasks.map((t) => (
           <li key={t.id} className="flex items-center gap-1">
-            <div className="min-w-0 flex-1"><Check checked={t.done} onChange={(v) => patch(t.id, { done: v })} label={t.text} /></div>
+            <div className="min-w-0 flex-1">
+              <Check checked={t.done} onChange={(v) => patch(t.id, { done: v })} label={t.text}>
+                {t.text}{" "}
+                {t.goalId && d.goals.find((g) => g.id === t.goalId) && (
+                  <span className="ml-2 inline-block rounded-full bg-dash-sky/15 px-2 py-0.5 align-middle text-[11px] font-medium text-dash-sky">
+                    {d.goals.find((g) => g.id === t.goalId)!.title}
+                  </span>
+                )}
+              </Check>
+            </div>
             {!t.done && <Btn variant="ghost" small aria-label={`Move "${t.text}" to tomorrow`} title="Move to tomorrow"
               onClick={() => patch(t.id, { date: addDays(key, 1), scope: "week" })}>→</Btn>}
             <Btn variant="ghost" small aria-label={`Delete "${t.text}"`} onClick={() => update((x) => ({ ...x, tasks: x.tasks.filter((v) => v.id !== t.id) }))}>×</Btn>
@@ -410,6 +425,7 @@ export function TodayTasks({ d, update }: P) {
       {!tasks.length && <p className="text-sm text-dash-faint">No tasks yet. Add one, or use the brain-dump.</p>}
       <AddRow placeholder="Add a task for today" label="Add a task for today"
         onAdd={(text) => update((x) => ({ ...x, tasks: [...x.tasks, { id: uid("t"), text, date: key, scope: "today", done: false }] }))} />
+      <CoachNote name="Focus coach">{coach(d, "focus").tip}</CoachNote>
     </Card>
   );
 }

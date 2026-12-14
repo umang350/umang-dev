@@ -1,5 +1,5 @@
 // Read-only numbers computed from saved data: progress, statuses, streaks.
-import type { DashData, Day, Habit, Status } from "./types";
+import type { DashData, Day, Goal, Habit, Status } from "./types";
 import { addDays, hourNow, sleepHours, todayKey, weekKeys } from "./time";
 import { emptyDay } from "./store";
 
@@ -118,4 +118,63 @@ export function joyIndexFor(d: DashData): number {
 
 export function tasksOn(d: DashData, key: string) {
   return d.tasks.filter((t) => t.date === key);
+}
+
+/* ---------- Goals ---------- */
+export function latestFollowers(d: DashData): number | null {
+  const log = [...d.igLog].sort((a, b) => a.date.localeCompare(b.date));
+  return log.length ? log[log.length - 1].followers : null;
+}
+
+export function goalCurrent(d: DashData, g: Goal): number {
+  if (g.metric.source === "workouts") {
+    const from = g.metric.start || "0000";
+    return Object.values(d.days).filter((day) => day.date >= from && didWorkout(day)).length;
+  }
+  if (g.metric.source === "instagram") return latestFollowers(d) ?? g.metric.current;
+  return g.metric.current;
+}
+
+/** 0..1, from the metric when it has a target, otherwise from milestones. */
+export function goalProgress(d: DashData, g: Goal): number {
+  if (g.metric.target > 0) return Math.max(0, Math.min(1, goalCurrent(d, g) / g.metric.target));
+  const n = g.milestones.length;
+  return n ? g.milestones.filter((m) => m.done).length / n : 0;
+}
+
+/** Days until the due date, or null without one. */
+export function daysLeft(d: DashData, g: Goal): number | null {
+  if (!g.due) return null;
+  const t = todayKey(d.settings.timezone);
+  return Math.round((Date.parse(`${g.due}T00:00:00Z`) - Date.parse(`${t}T00:00:00Z`)) / 86400000);
+}
+
+/* ---------- Trends ---------- */
+export type Point = { date: string; value: number | null };
+
+export function lastNDays(d: DashData, n: number): string[] {
+  const t = todayKey(d.settings.timezone);
+  return Array.from({ length: n }, (_, i) => addDays(t, i - n + 1));
+}
+
+export function series(d: DashData, n: number, pick: (day: Day) => number | null): Point[] {
+  return lastNDays(d, n).map((k) => ({ date: k, value: d.days[k] ? pick(d.days[k]) : null }));
+}
+
+export const sleepOf = (day: Day) => sleepHours(day.bedtime, day.wake);
+export const waterOf = (day: Day) => (day.water.length ? waterTotal(day) : null);
+export const stepsOf = (day: Day) => (day.steps ? day.steps : null);
+
+export function average(points: Point[]): number | null {
+  const v = points.map((p) => p.value).filter((x): x is number => x !== null);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+
+/** Workout count for each of the last n weeks (Monday start), oldest first. */
+export function workoutsByWeek(d: DashData, n: number): { week: string; value: number }[] {
+  const t = todayKey(d.settings.timezone);
+  return Array.from({ length: n }, (_, i) => {
+    const monday = addDays(weekKeys(t)[0], (i - n + 1) * 7);
+    return { week: monday, value: weekKeys(monday).filter((k) => didWorkout(dayOf(d, k))).length };
+  });
 }

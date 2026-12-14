@@ -51,7 +51,20 @@ export type Habit = { id: string; name: string; link: HabitLink };
 export type Supplement = { id: string; name: string; note: string };
 // date is the day the task belongs to; anytime marks "some time this week"
 // tasks, which are dated to the Monday of their week.
-export type Task = { id: string; text: string; date: string; scope: "today" | "week"; done: boolean; anytime?: boolean };
+export type Task = { id: string; text: string; date: string; scope: "today" | "week"; done: boolean; anytime?: boolean; goalId?: string };
+
+export type GoalArea = "content" | "community" | "fitness" | "money" | "life";
+// Where a goal's number comes from: typed in, counted from logged workouts,
+// or the latest Instagram follower count you logged.
+export type GoalSource = "manual" | "workouts" | "instagram";
+export type Goal = {
+  id: string;
+  title: string;
+  area: GoalArea;
+  due: string; // YYYY-MM-DD or ""
+  metric: { source: GoalSource; current: number; target: number; unit: string; start: string };
+  milestones: { id: string; text: string; done: boolean }[];
+};
 export type Note = { id: string; title: string; body: string; updatedAt: number };
 export type ListItem = { id: string; text: string; done: boolean };
 export type List = { id: string; name: string; items: ListItem[] };
@@ -65,6 +78,8 @@ export type DashData = {
   tasks: Task[];
   notes: Note[];
   lists: List[];
+  goals: Goal[];
+  igLog: { date: string; followers: number }[];
 };
 
 export const WIDGET_LABELS: Record<WidgetId, string> = {

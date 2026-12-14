@@ -2,9 +2,11 @@
 // pages/dash.tsx, so none of this is in the public JavaScript bundle: it
 // reaches the browser only after the password check.
 import type { DashData } from "./types";
-import { DEFAULT_TZ } from "./time";
+import { DEFAULT_TZ, todayKey } from "./time";
 
 export function seedData(): DashData {
+  const today = todayKey(DEFAULT_TZ);
+  const year = Number(today.slice(0, 4));
   return {
     version: 1,
     settings: {
@@ -52,8 +54,8 @@ export function seedData(): DashData {
     ],
     tasks: [
       { id: "t-seed-1", text: "Reply to Network Lab speaker DMs", date: "", scope: "today", done: false },
-      { id: "t-seed-2", text: "Film one short for this week", date: "", scope: "today", done: false },
-      { id: "t-seed-3", text: "Book the venue for the next Network Lab meetup", date: "", scope: "week", done: false },
+      { id: "t-seed-2", text: "Film one short for this week", date: "", scope: "today", done: false, goalId: "g-content" },
+      { id: "t-seed-3", text: "Book the venue for the next Network Lab meetup", date: "", scope: "week", done: false, goalId: "g-network" },
     ],
     notes: [
       {
@@ -63,6 +65,43 @@ export function seedData(): DashData {
         updatedAt: 0,
       },
     ],
+    goals: [
+      {
+        id: "g-content", title: "Grow Instagram to 10K followers", area: "content", due: `${year + 1}-12-31`,
+        metric: { source: "instagram", current: 3500, target: 10000, unit: "followers", start: today },
+        milestones: [
+          { id: "m1", text: "Post 3 reels a week for a month", done: false },
+          { id: "m2", text: "Pick one content pillar and stick to it", done: false },
+          { id: "m3", text: "First collab with another Tokyo creator", done: false },
+        ],
+      },
+      {
+        id: "g-network", title: "Run a Network Lab meetup every month", area: "community", due: `${year + 1}-12-31`,
+        metric: { source: "manual", current: 0, target: 12, unit: "meetups", start: today },
+        milestones: [
+          { id: "m4", text: "Lock a regular venue", done: false },
+          { id: "m5", text: "Build a speaker shortlist for 3 months", done: false },
+          { id: "m6", text: "Set up a members' feedback form", done: false },
+        ],
+      },
+      {
+        id: "g-fitness", title: "Gym 3 times a week for 12 weeks", area: "fitness", due: "",
+        metric: { source: "workouts", current: 0, target: 36, unit: "workouts", start: today },
+        milestones: [
+          { id: "m7", text: "Fix a weekly gym schedule", done: false },
+          { id: "m8", text: "Hit protein goal on gym days", done: false },
+        ],
+      },
+      {
+        id: "g-money", title: "Build a 6-month emergency fund", area: "money", due: `${year + 1}-06-30`,
+        metric: { source: "manual", current: 0, target: 100, unit: "%", start: today },
+        milestones: [
+          { id: "m9", text: "Work out monthly expenses", done: false },
+          { id: "m10", text: "Set up an automatic transfer on payday", done: false },
+        ],
+      },
+    ],
+    igLog: [],
     lists: [
       {
         id: "l-groceries", name: "Groceries", items: [
