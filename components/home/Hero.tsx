@@ -174,9 +174,9 @@ const BackgroundVideo = ({ className }: { className: string }) => {
 
 // Local time in each of the three cities, filled in after mount so server and browser renders match.
 const zones = [
+  { key: "delhi", timeZone: "Asia/Kolkata" },
   { key: "tokyo", timeZone: "Asia/Tokyo" },
   { key: "newYork", timeZone: "America/New_York" },
-  { key: "delhi", timeZone: "Asia/Kolkata" },
 ] as const;
 
 const Clocks = ({ cities }: { cities: typeof copy.en.cities }) => {
